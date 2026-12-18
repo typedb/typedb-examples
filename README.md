@@ -29,6 +29,13 @@ components, a server action and a route handler using the HTTP driver.
 
 - **Stack:** TypeScript (Next.js, Tailwind), `@typedb/driver-http`
 
+### [Cloudflare Workers](cloudflare)
+
+A minimal Cloudflare Worker with a "Deploy to Cloudflare" button that server-renders pages and handles a form post,
+querying TypeDB Cloud with the HTTP driver. No adapter or Node.js compatibility is needed.
+
+- **Stack:** TypeScript (Hono, Cloudflare Workers), `@typedb/driver-http`
+
 ## Small Examples
 
 There are some smaller, though still complex, examples that are fully contained in this repository:
