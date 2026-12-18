@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TypeDB on Netlify</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/person.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="/" class="title">People &amp; interests</a>
+      <p class="muted">Deployed on Netlify backed by TypeDB.</p>
+    </header>
+    <main>
+      <h1 id="name"></h1>
+      <p id="joined" class="muted"></p>
+      <ul id="topics"></ul>
+      <pre id="error" class="error" hidden></pre>
+      <a href="/" class="small">← All people</a>
+    </main>
+  </body>
+</html>
