@@ -46,22 +46,6 @@ Use `npm run dev -- --offline` to skip signing in to Netlify.
 Each function sets its own URL with `export const config = { path: … }`. If TypeDB returns an error, for example
 because the database hasn't been set up yet, the function passes its message on and the page shows it.
 
-### Why Functions and not Edge Functions
-
-Netlify also has [Edge Functions](https://docs.netlify.com/build/edge-functions/overview/), which run on Deno at the
-network location closest to each visitor. They don't suit this example:
-
-- **Every request talks to TypeDB.** Your cluster is in one region, so each query is a round trip to it wherever the
-  code runs. Running next to the visitor doesn't shorten that trip. Running next to the cluster does, and Functions
-  let you choose their region.
-- **Functions run on Node.js**, the same runtime as the setup script, so `lib/typedb.ts` serves both unchanged.
-- **Limits.** An Edge Function gets 50 ms of CPU time per request. Waiting on TypeDB doesn't count towards that, but
-  Functions leave far more room as the app grows.
-
-Edge Functions fit work that doesn't need the database, such as redirects, headers or personalising cached pages.
-
-### Configuration
-
 `netlify.toml` sets the publish directory and the rewrite. Its `[template.environment]` section lists the variables
 that the Deploy button asks for.
 
@@ -85,6 +69,9 @@ should return `{"ok":true,"typedb":{…}}`.
 - **Credentials stay in the functions.** The browser only calls `/api/*`. Nothing in `public/` touches TypeDB.
 - **Runtime.** Netlify Functions run on Node.js. The driver only needs `fetch`.
 - **Cold starts.** Each new function instance signs in once, on its first query. Warm invocations reuse the token.
+- **Functions, not Edge Functions.** Every request queries TypeDB, and your cluster is in one region, so running at the
+  edge near each visitor wouldn't make queries faster. Edge Functions suit work that doesn't need the database, such
+  as redirects or headers.
 - **Region.** Functions run in a single region. In the site's Functions settings, pick the region closest to your
   TypeDB Cloud cluster.
 - **No string-built queries.** User input reaches TypeQL only through `given` rows (requires TypeDB 3.15+).
