@@ -28,9 +28,9 @@ npm run dev                  # http://localhost:8888
 `db:setup` is idempotent: it creates the database only if it is missing, re-applies the schema (a no-op when it is
 unchanged) and loads `typedb/seed.tql` only when there are no people yet.
 
-`npm run dev` runs `netlify dev` from the Netlify CLI, which serves `public/`, runs the functions and applies
-`netlify.toml` the same way Netlify does. It reads the `TYPEDB_*` values from `.env.local`. Add `--offline` to skip
-signing in to Netlify.
+`npm run dev` runs `netlify dev` from the Netlify CLI, a dev dependency of this project. It serves `public/`, runs the
+functions and applies `netlify.toml` the same way Netlify does, and it reads the `TYPEDB_*` values from `.env.local`.
+Use `npm run dev -- --offline` to skip signing in to Netlify.
 
 ## How it works
 
@@ -45,6 +45,22 @@ signing in to Netlify.
 
 Each function sets its own URL with `export const config = { path: … }`. If TypeDB returns an error, for example
 because the database hasn't been set up yet, the function passes its message on and the page shows it.
+
+### Why Functions and not Edge Functions
+
+Netlify also has [Edge Functions](https://docs.netlify.com/build/edge-functions/overview/), which run on Deno at the
+network location closest to each visitor. They don't suit this example:
+
+- **Every request talks to TypeDB.** Your cluster is in one region, so each query is a round trip to it wherever the
+  code runs. Running next to the visitor doesn't shorten that trip. Running next to the cluster does, and Functions
+  let you choose their region.
+- **Functions run on Node.js**, the same runtime as the setup script, so `lib/typedb.ts` serves both unchanged.
+- **Limits.** An Edge Function gets 50 ms of CPU time per request. Waiting on TypeDB doesn't count towards that, but
+  Functions leave far more room as the app grows.
+
+Edge Functions fit work that doesn't need the database, such as redirects, headers or personalising cached pages.
+
+### Configuration
 
 `netlify.toml` sets the publish directory and the rewrite. Its `[template.environment]` section lists the variables
 that the Deploy button asks for.

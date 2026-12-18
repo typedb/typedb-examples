@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "npx netlify-cli dev",
+    "dev": "netlify dev",
     "typecheck": "tsc",
     "db:setup": "tsx --env-file-if-exists=.env.local scripts/setup.ts"
   },
@@ -14,6 +14,7 @@
   "devDependencies": {
     "@netlify/functions": "^7.1.0",
     "@types/node": "^22",
+    "netlify-cli": "^27.31.0",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3"
   }
