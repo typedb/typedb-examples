@@ -29,12 +29,12 @@ components, a server action and a route handler using the HTTP driver.
 
 - **Stack:** TypeScript (Next.js, Tailwind), `@typedb/driver-http`
 
-### [Next.js on Netlify](netlify)
+### [Netlify Functions](netlify)
 
-The Next.js example deployed to Netlify, which applies its OpenNext adapter automatically, with a "Deploy to
-Netlify" button.
+A minimal, deployable Netlify site with a "Deploy to Netlify" button: static pages that call Netlify Functions, which
+query TypeDB Cloud using the HTTP driver. No framework and no build step.
 
-- **Stack:** TypeScript (Next.js, Tailwind), `@typedb/driver-http`
+- **Stack:** TypeScript (Netlify Functions), plain HTML and JavaScript, `@typedb/driver-http`
 
 ## Small Examples
 
