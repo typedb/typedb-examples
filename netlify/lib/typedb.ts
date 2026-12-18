@@ -1,5 +1,5 @@
 // Server-side only: this module reads TypeDB credentials from the environment.
-// Import it from server components, route handlers, server actions and scripts — never from a client component.
+// Import it from Netlify Functions and scripts, never from code in public/, which is sent to the browser.
 import {
   TypeDBHttpDriver,
   isApiError,
@@ -18,10 +18,9 @@ function requireEnv(name: string): string {
 
 export const database = process.env.TYPEDB_DATABASE || "netlify_demo";
 
-// One driver per server instance. The driver signs in on its first request and refreshes its token itself,
+// One driver per function instance. The driver signs in on its first request and refreshes its token itself,
 // so each cold start signs in once and warm invocations reuse the token.
-// TypeDB Cloud uses publicly trusted certificates, so no `tls` option is needed. (`tls.rootCAPath` is
-// Node.js-only: leave it unset if you run this on an Edge-style runtime.)
+// TypeDB Cloud uses publicly trusted certificates, so no `tls` option is needed.
 let driver: TypeDBHttpDriver | undefined;
 
 export function getDriver(): TypeDBHttpDriver {

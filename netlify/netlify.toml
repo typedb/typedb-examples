@@ -1,10 +1,16 @@
-# Netlify detects Next.js and applies its OpenNext adapter automatically; nothing else is needed to build.
+# The site is static files in public/ plus the functions in netlify/functions/ (Netlify's default folder).
+# There is nothing to build: Netlify bundles the functions itself.
 # If you connect the whole typedb-examples repo instead of a copy of this directory, set the base directory to `netlify`.
 [build]
-  command = "npm run build"
-  publish = ".next"
+  publish = "public"
 
-# Shown as prompts by the Deploy to Netlify button. Netlify makes them available to the Next.js server functions.
+# /people/<name> serves person.html, which reads the name from the URL. A 200 status rewrites instead of redirecting.
+[[redirects]]
+  from = "/people/*"
+  to = "/person.html"
+  status = 200
+
+# Shown as prompts by the Deploy to Netlify button. Netlify makes them available to the functions.
 [template.environment]
   TYPEDB_ADDRESS = "HTTP address of your TypeDB Cloud cluster, e.g. https://<cluster>.cloud.typedb.com:8000"
   TYPEDB_USERNAME = "TypeDB username"

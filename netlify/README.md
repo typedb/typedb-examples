@@ -1,9 +1,9 @@
-# TypeDB + Next.js on Netlify
+# TypeDB on Netlify
 
-A minimal Next.js (App Router) app that lists people and their interests, stored in TypeDB Cloud and queried over
-TypeDB's HTTP API with [`@typedb/driver-http`](https://typedb.com/docs/reference/typedb-http-drivers/typescript/).
-It is a variant of the [Vercel example](../vercel) for Netlify. The app code is the same, and the only addition is a
-`netlify.toml`.
+A minimal Netlify site that lists people and their interests, stored in TypeDB Cloud and queried over TypeDB's HTTP
+API with [`@typedb/driver-http`](https://typedb.com/docs/reference/typedb-http-drivers/typescript/). It uses
+Netlify's defaults: static pages in `public/` and [Netlify Functions](https://docs.netlify.com/build/functions/overview/)
+in `netlify/functions/`. There is no framework and no build step.
 
 [![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/typedb/typedb-examples&create_from_path=netlify)
 
@@ -22,35 +22,32 @@ It is a variant of the [Vercel example](../vercel) for Netlify. The app code is 
 cp .env.example .env.local   # fill in the four TYPEDB_* values
 npm i
 npm run db:setup             # creates the database, applies the schema, loads the seed data
-npm run dev                  # http://localhost:3000
+npm run dev                  # http://localhost:8888
 ```
 
 `db:setup` is idempotent: it creates the database only if it is missing, re-applies the schema (a no-op when it is
 unchanged) and loads `typedb/seed.tql` only when there are no people yet.
 
-To build and run the app with Netlify's adapter on your machine, use the Netlify CLI. It doesn't need a login:
-
-```sh
-npx netlify-cli build --offline
-npx netlify-cli serve --offline   # serves the build; reads TYPEDB_* from .env.local
-```
+`npm run dev` runs `netlify dev` from the Netlify CLI, which serves `public/`, runs the functions and applies
+`netlify.toml` the same way Netlify does. It reads the `TYPEDB_*` values from `.env.local`. Add `--offline` to skip
+signing in to Netlify.
 
 ## How it works
 
-The app code is identical to the Vercel example:
-
 - **`lib/typedb.ts`** creates one driver per function instance and exposes `read`, `write` and `writeAll` helpers.
-- **`app/page.tsx`** is a server component that lists people with one nested `match … fetch`.
-- **`app/actions.ts`** has the `addPerson` server action, which inserts a person and links their topics in one transaction.
-- **`app/people/[name]/page.tsx`** is a read whose parameter comes from the URL.
-- **`app/api/health/route.ts`** is a connectivity check.
+  It is shared by the functions and the setup script.
+- **`netlify/functions/people.mts`** handles `/api/people`. `GET` lists people with one nested `match … fetch`.
+  `POST` inserts a person and links their topics in one transaction, and returns 409 if the name is taken.
+- **`netlify/functions/person.mts`** handles `/api/people/:name`, a read whose parameter comes from the URL.
+- **`netlify/functions/health.mts`** handles `/api/health`, a connectivity check.
+- **`public/`** holds the pages. `index.js` and `person.js` call the functions with `fetch` and build the page.
+  `netlify.toml` rewrites `/people/<name>` to `person.html`.
 
-See the [Vercel example's README](../vercel/README.md#how-it-works) for a walkthrough.
+Each function sets its own URL with `export const config = { path: … }`. If TypeDB returns an error, for example
+because the database hasn't been set up yet, the function passes its message on and the page shows it.
 
-Netlify detects Next.js and applies its [OpenNext adapter](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/)
-automatically. Server components, the server action and the route handler all run in one Netlify Function.
-`netlify.toml` sets the build command and the publish directory. Its `[template.environment]` section lists the
-variables that the Deploy button asks for.
+`netlify.toml` sets the publish directory and the rewrite. Its `[template.environment]` section lists the variables
+that the Deploy button asks for.
 
 ## Deploy to Netlify
 
@@ -67,13 +64,10 @@ should return `{"ok":true,"typedb":{…}}`.
 ## Notes
 
 - **Environment variables.** Set them in the Netlify UI, the CLI (`netlify env:set`) or through the Deploy button,
-  not in `netlify.toml`. Values in `netlify.toml` reach the build but not the functions that run your server code.
-  If your plan supports scoped variables, include the **Functions** scope. A local `netlify build` copies
-  `.env.local` into the function bundle, so move it aside before you deploy from your machine with
-  `netlify deploy --build`. Git-based deploys never see it, because it isn't committed.
-- **Server-side only.** TypeDB is only queried from server components, route handlers and server actions, so
-  credentials never reach the browser.
-- **Runtime.** Next.js runs on Netlify Functions, which use Node.js. The driver only needs `fetch`.
+  not in `netlify.toml`. Values in `netlify.toml` reach the build but not the functions. If your plan supports scoped
+  variables, include the **Functions** scope.
+- **Credentials stay in the functions.** The browser only calls `/api/*`. Nothing in `public/` touches TypeDB.
+- **Runtime.** Netlify Functions run on Node.js. The driver only needs `fetch`.
 - **Cold starts.** Each new function instance signs in once, on its first query. Warm invocations reuse the token.
 - **Region.** Functions run in a single region. In the site's Functions settings, pick the region closest to your
   TypeDB Cloud cluster.
@@ -81,7 +75,7 @@ should return `{"ok":true,"typedb":{…}}`.
 
 ## Links
 
-- [Next.js on Netlify](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/)
+- [Netlify Functions](https://docs.netlify.com/build/functions/overview/)
 - [TypeQL reference](https://typedb.com/docs/typeql-reference/)
 - [TypeDB HTTP API reference](https://typedb.com/docs/reference/typedb-http-api/)
 - [TypeScript HTTP driver](https://typedb.com/docs/reference/typedb-http-drivers/typescript/)
